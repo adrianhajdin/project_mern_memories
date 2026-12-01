@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-
+import { validatePost } from '../utils/postValidation.js';
 import PostMessage from '../models/postMessage.js';
 
 const router = express.Router();
@@ -27,19 +27,45 @@ export const getPost = async (req, res) => {
     }
 }
 
+
 export const createPost = async (req, res) => {
-    const { title, message, selectedFile, creator, tags } = req.body;
-
-    const newPostMessage = new PostMessage({ title, message, selectedFile, creator, tags })
-
     try {
+        // Primeiro, valida os dados recebidos
+        const errors = validatePost(req.body);
+
+        // Se houver erros, responde imediatamente
+        if (errors.length > 0) {
+            return res.status(400).json({
+                message: 'Dados inválidos.',
+                errors
+            });
+        }
+
+        // Somente dados válidos chegam ao banco
+        const { title, message, selectedFile, creator, tags } = req.body;
+
+        const newPostMessage = new PostMessage({
+            title,
+            message,
+            selectedFile,
+            creator,
+            tags
+        });
+
         await newPostMessage.save();
 
-        res.status(201).json(newPostMessage );
+        return res.status(201).json(newPostMessage);
+
     } catch (error) {
-        res.status(409).json({ message: error.message });
+        console.error('Erro ao criar memória:', error);
+
+        return res.status(500).json({
+            message: 'Erro ao cadastrar memória.',
+            error: error.message
+        });
     }
-}
+};
+
 
 export const updatePost = async (req, res) => {
     const { id } = req.params;

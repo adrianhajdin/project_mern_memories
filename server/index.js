@@ -1,24 +1,27 @@
 
-import express from 'express';
-import bodyParser from 'body-parser';
+import 'dotenv/config';
 import mongoose from 'mongoose';
-import cors from 'cors';
+import app from './app.js';
 
-import postRoutes from './routes/posts.js';
+const PORT = process.env.PORT || 5000;
+const CONNECTION_URL = process.env.MONGODB_URI;
 
-const app = express();
-
-app.use(bodyParser.json({ limit: '30mb', extended: true }))
-app.use(bodyParser.urlencoded({ limit: '30mb', extended: true }))
-app.use(cors());
-
-app.use('/posts', postRoutes);
-
-const CONNECTION_URL = 'mongodb+srv://js_mastery:123123123@practice.jto9p.mongodb.net/test';
-const PORT = process.env.PORT|| 5000;
-
-mongoose.connect(CONNECTION_URL, { useNewUrlParser: true, useUnifiedTopology: true })
-  .then(() => app.listen(PORT, () => console.log(`Server Running on Port: http://localhost:${PORT}`)))
-  .catch((error) => console.log(`${error} did not connect`));
+if (!CONNECTION_URL) {
+    console.error('MONGODB_URI não foi definida.');
+    process.exit(1);
+}
 
 mongoose.set('useFindAndModify', false);
+
+mongoose.connect(CONNECTION_URL, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+})
+.then(() => {
+    app.listen(PORT, () => {
+        console.log(`Servidor rodando na porta ${PORT}`);
+    });
+})
+.catch(error => {
+    console.error('Erro ao conectar ao MongoDB:', error.message);
+});

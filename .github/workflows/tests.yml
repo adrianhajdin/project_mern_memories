@@ -1,0 +1,53 @@
+
+name: Memories - Testes Automatizados
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - PART_1_and_2
+      - testes-regressao-duda
+
+  pull_request:
+    branches:
+      - main
+      - master
+      - PART_1_and_2
+      - testes-regressao-duda
+
+jobs:
+  tests:
+    name: Testes Unitários e de Integração
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: server
+        run: npm ci
+
+      - name: Executar testes unitários
+        working-directory: server
+        run: npm run test:unit
+
+      - name: Executar testes de integração
+        working-directory: server
+        run: npm run test:integration
+
+      - name: Executar testes de regressão
+        working-directory: server
+        run: npm run test:regression
+
+      - name: Executar testes de sistema
+        working-directory: server
+        run: node --test tests/posts.system.test.js
