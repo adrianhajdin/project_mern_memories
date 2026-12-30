@@ -50,7 +50,19 @@ cd project_mern_memories
 ```bash
 cd server
 npm install
+```
+
+Set `MONGODB_URI` to your MongoDB connection string before starting the API. In PowerShell:
+
+```powershell
+$env:MONGODB_URI = "your-mongodb-connection-string"
 npm start
+```
+
+In macOS or Linux shells, set the variable for the command:
+
+```bash
+MONGODB_URI="your-mongodb-connection-string" npm start
 ```
 
 The API runs on `http://localhost:5000` by default.
@@ -79,9 +91,9 @@ The client runs on `http://localhost:3000`.
 
 ## Configuration
 
-The API currently contains a development database connection in `server/index.js`. For local work, replace it with a MongoDB connection string for your own database and keep credentials outside source control.
+The API requires `MONGODB_URI` in its environment and exits with an error if it is missing. Keep the connection string in your deployment's environment configuration; do not commit database credentials.
 
-The client sends API requests to `http://localhost:5000/posts`. Update `client/src/api/index.js` if the backend runs on another host or port.
+The client uses the `/posts` API path by default, which is proxied to `http://localhost:5000` during development. For a separately hosted API, set `REACT_APP_API_URL` to its full posts endpoint before building or starting the client (for example, `https://api.example.com/posts`).
 
 ## Available Scripts
 
